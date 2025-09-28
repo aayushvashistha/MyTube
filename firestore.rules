@@ -1,0 +1,40 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // User profiles (auth & subscriptions)
+    match /users/{userId} {
+      allow read: if true;
+
+      allow update: if request.auth != null &&
+        (
+          request.auth.uid == userId ||
+          (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['subscribers']))
+        );
+
+      allow create: if request.auth != null && request.auth.uid == userId;
+    }
+
+    // Profile data (protected)
+    match /profileData/{userId} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+    }
+
+    // AI Responses (protected per user)
+    match /responses/{docId} {
+      allow read, write: if request.auth != null && resource.data.userId == request.auth.uid;
+    }
+
+    // Public videos (YouTube-style content)
+    match /videos/{videoId} {
+      allow read: if true; // Anyone can view videos
+      allow write: if request.auth != null; // Only logged-in users can upload
+    }
+
+    // Video comments (nested under videos)
+    match /videos/{videoId}/comments/{commentId} {
+      allow read: if true; // Anyone can view comments
+      allow write: if request.auth != null; // Only logged-in users can comment
+    }
+  }
+}

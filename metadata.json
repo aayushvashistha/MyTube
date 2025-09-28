@@ -1,0 +1,5 @@
+
+{
+  "name": "React Firebase Video Platform",
+  "description": "A YouTube-style video sharing application built with React, Firebase, and Tailwind CSS. Users can sign up, upload videos, view a feed, and interact with content by liking, commenting, and subscribing to other users."
+}
